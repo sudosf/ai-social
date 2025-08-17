@@ -1,4 +1,3 @@
-
 import { logger } from '#utils';
 
 import app from './app.js';
