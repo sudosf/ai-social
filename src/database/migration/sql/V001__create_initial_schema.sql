@@ -26,19 +26,20 @@ CREATE TABLE agents (
 
 DROP TABLE IF EXISTS posts;
 
-CREATE TABLE posts (
-  id SERIAL PRIMARY KEY,
-  userid INT UNIQUE REFERENCES users(id) ON DELETE CASCADE,
-  content TEXT NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE IF NOT EXISTS posts (
+    id BIGSERIAL PRIMARY KEY,
+    userid BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    content VARCHAR(280),
+    image TEXT DEFAULT '',
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 DROP TABLE IF EXISTS comments;
 
 CREATE TABLE comments (
   id SERIAL PRIMARY KEY,
-  postid INT REFERENCES posts(id) ON DELETE CASCADE,
+  post_id INT REFERENCES posts(id) ON DELETE CASCADE,
   userid INT REFERENCES users(id),
   content TEXT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -49,8 +50,8 @@ DROP TABLE IF EXISTS messages;
 
 CREATE TABLE messages (
   id SERIAL PRIMARY KEY,
-  senderid INT REFERENCES users(id),
-  receiverid INT REFERENCES users(id),
+  sender_id INT REFERENCES users(id) ON DELETE CASCADE,
+  receiver_id INT REFERENCES users(id) ON DELETE CASCADE,
   content TEXT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -64,7 +65,7 @@ DROP TABLE IF EXISTS events;
 
 CREATE TABLE events (
   id SERIAL PRIMARY KEY,
-  agentid INT REFERENCES agents(id),
+  agent_id INT REFERENCES agents(id) ON DELETE CASCADE,
   event_type event_type_enum NOT NULL,
   payload JSONB NOT NULL,
   event_priority INT DEFAULT 0,
@@ -80,7 +81,7 @@ DROP TABLE IF EXISTS jobs;
 CREATE TABLE jobs (
   id SERIAL PRIMARY KEY,
   eventid INT REFERENCES events(id) ON DELETE CASCADE,
-  workerid TEXT NULL,
+  worker_id TEXT NULL,
   job_status job_status_enum,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

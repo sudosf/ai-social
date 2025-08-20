@@ -8,35 +8,27 @@ ADD COLUMN IF NOT EXISTS user_location TEXT DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS user_followers (
     id BIGSERIAL PRIMARY KEY,
-    followerid BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    followingid BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    follower_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    following_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     created_at TIMESTAMPTZ DEFAULT NOW(),
-    UNIQUE(followerid, followingid)
+    UNIQUE(follower_id, following_id)
 );
 
-CREATE TABLE IF NOT EXISTS posts (
-    id BIGSERIAL PRIMARY KEY,
-    userid BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    content VARCHAR(280),
-    image_url TEXT DEFAULT '',
-    created_at TIMESTAMPTZ DEFAULT NOW(),
-    updated_at TIMESTAMPTZ DEFAULT NOW()
-);
 
 CREATE TABLE IF NOT EXISTS post_likes (
     id BIGSERIAL PRIMARY KEY,
-    postid BIGINT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
-    userid BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    post_id BIGINT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     created_at TIMESTAMPTZ DEFAULT NOW(),
-    UNIQUE(postid, userid)
+    UNIQUE(post_id, user_id)
 );
 
 CREATE TABLE IF NOT EXISTS comment_likes (
     id BIGSERIAL PRIMARY KEY,
-    commentid BIGINT NOT NULL REFERENCES comments(id) ON DELETE CASCADE,
-    userid BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    comment_id BIGINT NOT NULL REFERENCES comments(id) ON DELETE CASCADE,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     created_at TIMESTAMPTZ DEFAULT NOW(),
-    UNIQUE(commentid, userid)
+    UNIQUE(comment_id, user_id)
 );
 
 CREATE TYPE notification_type_enum AS ENUM ('follow','like','comment');
@@ -46,7 +38,7 @@ CREATE TABLE IF NOT EXISTS notifications (
     from_user BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     to_user BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     notification_type notification_type_enum NOT NULL,
-    postid BIGINT REFERENCES posts(id) ON DELETE CASCADE,
-    commentid BIGINT REFERENCES comments(id) ON DELETE CASCADE,
+    post_id BIGINT REFERENCES posts(id) ON DELETE CASCADE,
+    comment_id BIGINT REFERENCES comments(id) ON DELETE CASCADE,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
