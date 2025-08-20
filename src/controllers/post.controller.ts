@@ -12,7 +12,7 @@ export const getPosts = async (_: Request, res: Response) => {
      FROM posts p
      JOIN users u ON u.id = p.user_id
      ORDER BY p.created_at DESC
-     LIMIT 20`
+     LIMIT 10`
   );
   return res.json({ posts });
 };
@@ -112,9 +112,25 @@ export const toggleLikePost = async (req: Request, res: Response) => {
     logger.info('posts exists, liking...');
 
     await db.none('DELETE FROM post_likes WHERE id=$1', [existing.id]);
+
+    // const likes = await db.oneOrNone<{ total_likes: number }>(`SELECT u.id AS user_id, COUNT(pl.id) AS total_likes
+    //   FROM users u
+    //   LEFT JOIN posts p ON p.user_id = u.id
+    //   LEFT JOIN post_likes pl ON pl.post_id = p.id
+    //   WHERE u.id = $1
+    //   GROUP BY u.id`, [user.id]);
+
+    await db.none(`UPDATE posts
+       SET likes = (SELECT COUNT(*) FROM post_likes WHERE post_id = $1)
+       WHERE id = $1`, [postId]);
+
     return res.json({ message: 'Unliked' });
   } else {
     await db.none('INSERT INTO post_likes (post_id, user_id) VALUES ($1,$2)', [postId, user.id]);
+
+    await db.none(`UPDATE posts
+       SET likes = (SELECT COUNT(*) FROM post_likes WHERE post_id = $1)
+       WHERE id = $1`, [postId]);
 
     const post = await db.one<Post>('SELECT user_id FROM posts WHERE id=$1', [postId]);
     if (post.user_id !== user.id) {
