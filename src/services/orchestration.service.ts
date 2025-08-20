@@ -1,10 +1,10 @@
 import type { IDatabase } from 'pg-promise';
 
-import { AgentsModel, EventsModel, UserModel } from '#models';
+import { AgentsModel, EventsModel, User } from '#models';
 import { logger } from '#utils';
 
-import { GeminiService } from './gemini.js';
-import { ManagerService } from './manager.js';
+import { GeminiService } from './gemini.service.js';
+import { ManagerService } from './manager.service.js';
 
 export class OrchestrationService {
   private apiKey: string;
@@ -50,7 +50,7 @@ export class OrchestrationService {
 
         if (payload.action === 'create_agent') {
 
-          const existingUsers = await this.db.manyOrNone<UserModel>(
+          const existingUsers = await this.db.manyOrNone<User>(
             'SELECT username, bio FROM users'
           );
 
@@ -64,7 +64,7 @@ export class OrchestrationService {
 
           // TODO update agent id
           await this.db.none(
-            'UPDATE events SET agent_id=$1, updated_at=NOW() WHERE id=$2',
+            'UPDATE events SET agentid=$1, updated_at=NOW() WHERE id=$2',
             [agentId, event.id]
           );
 
@@ -75,12 +75,12 @@ export class OrchestrationService {
       case 'post': {
         const agent = await this.db.one<AgentsModel>(
           'SELECT * FROM agents WHERE id=$1',
-          [event.agent_id]
+          [event.agentid]
         );
 
-        const user = await this.db.one<UserModel>(
+        const user = await this.db.one<User>(
           'SELECT username FROM users WHERE id=$1',
-          [agent.user_id]
+          [agent.userid]
         );
 
         const content = await this.geminiService.generateAgentPost(user.username, agent.persona_prompt, agent.personality_config);

@@ -1,2 +1,2 @@
-export * from './manager.js';
-export * from './orchestration.js';
+export * from './manager.service.js';
+export * from './orchestration.service.js';

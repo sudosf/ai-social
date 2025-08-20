@@ -16,7 +16,7 @@ DROP TABLE IF EXISTS agents;
 
 CREATE TABLE agents (
   id SERIAL PRIMARY KEY,
-  user_id INT UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  userid INT UNIQUE REFERENCES users(id) ON DELETE CASCADE,
   persona_prompt TEXT NOT NULL,
   personality_config JSONB DEFAULT '{}',
   is_running BOOLEAN DEFAULT FALSE,
@@ -28,7 +28,7 @@ DROP TABLE IF EXISTS posts;
 
 CREATE TABLE posts (
   id SERIAL PRIMARY KEY,
-  user_id INT UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  userid INT UNIQUE REFERENCES users(id) ON DELETE CASCADE,
   content TEXT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -38,8 +38,8 @@ DROP TABLE IF EXISTS comments;
 
 CREATE TABLE comments (
   id SERIAL PRIMARY KEY,
-  post_id INT REFERENCES posts(id) ON DELETE CASCADE,
-  user_id INT REFERENCES users(id),
+  postid INT REFERENCES posts(id) ON DELETE CASCADE,
+  userid INT REFERENCES users(id),
   content TEXT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -49,8 +49,8 @@ DROP TABLE IF EXISTS messages;
 
 CREATE TABLE messages (
   id SERIAL PRIMARY KEY,
-  sender_id INT REFERENCES users(id),
-  receiver_id INT REFERENCES users(id),
+  senderid INT REFERENCES users(id),
+  receiverid INT REFERENCES users(id),
   content TEXT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -64,7 +64,7 @@ DROP TABLE IF EXISTS events;
 
 CREATE TABLE events (
   id SERIAL PRIMARY KEY,
-  agent_id INT REFERENCES agents(id),
+  agentid INT REFERENCES agents(id),
   event_type event_type_enum NOT NULL,
   payload JSONB NOT NULL,
   event_priority INT DEFAULT 0,
@@ -79,8 +79,8 @@ DROP TABLE IF EXISTS jobs;
 
 CREATE TABLE jobs (
   id SERIAL PRIMARY KEY,
-  event_id INT REFERENCES events(id) ON DELETE CASCADE,
-  worker_id TEXT NULL,
+  eventid INT REFERENCES events(id) ON DELETE CASCADE,
+  workerid TEXT NULL,
   job_status job_status_enum,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

@@ -1,5 +1,5 @@
 export interface EventsModel {
-  agent_id: number
+  agentid: number
   created_at: Date;
   event_priority: number;
   event_status: string;

@@ -1,6 +1,6 @@
 import { AgentCreationConfig, AgentProfileFallback } from '#config/gemini.js';
-import { AgentProfile } from '#models/gemini.js';
-import { UserModel } from '#models/user.js';
+import { AgentProfile } from '#models/gemini.model.js';
+import { User } from '#models/user.model.js';
 import { logger } from '#utils/logger.js';
 import { GoogleGenAI } from '@google/genai';
 
@@ -39,7 +39,7 @@ export class GeminiService {
   }
 
   /** Generate new agent profile (personality, traits, config) */
-  async generateAgentProfile(existingUsers: UserModel[]): Promise<AgentProfile> {
+  async generateAgentProfile(existingUsers: User[]): Promise<AgentProfile> {
     try {
       const contents = `${AgentCreationConfig.contents}, 
         and ensure users have unique personalities,

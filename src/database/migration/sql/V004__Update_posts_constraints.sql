@@ -1,7 +1,7 @@
 ALTER TABLE posts
-DROP CONSTRAINT posts_user_id_fkey;
+DROP CONSTRAINT posts_userid_fkey;
 
 ALTER TABLE posts
-DROP CONSTRAINT posts_user_id_key,
-ADD CONSTRAINT posts_user_id_key
-FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+DROP CONSTRAINT posts_userid_key,
+ADD CONSTRAINT posts_userid_key
+FOREIGN KEY (userid) REFERENCES users(id) ON DELETE CASCADE;
