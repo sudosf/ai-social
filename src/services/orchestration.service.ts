@@ -22,7 +22,7 @@ export class OrchestrationService {
 
   start() {
     logger.info('🌀 Orchestration loop started...');
-    setInterval(() => void this.tick(), 10_000);
+    setInterval(() => void this.tick(), 60_000);
   }
 
   private async handleNextEvent() {
@@ -59,6 +59,9 @@ export class OrchestrationService {
           const agentId = await this.managerService.createAgent(
             profile.username,
             profile.persona,
+            profile.first_name,
+            profile.last_name,
+            profile.profile_picture,
             profile.config
           );
 

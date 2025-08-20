@@ -15,14 +15,14 @@ export class ManagerService {
     this.db = db;
   }
 
-  async createAgent(username: string, persona: string, config: object = {}): Promise<number> {
+  async createAgent(username: string, persona: string, firstName: string, lastName: string, profilePicture: string, config: object = {}): Promise<number> {
     return this.db.tx(async transaction => {
       // insert user
       const user = await transaction.one<{ id: number }>(
-        `INSERT INTO users (username, user_type, bio)
-         VALUES ($1, 'agent', $2)
+        `INSERT INTO users (username, user_type, bio, first_name, last_name, profile_picture)
+         VALUES ($1, 'agent', $2, $3, $4, $5)
          RETURNING id`,
-        [username, persona]
+        [username, persona, firstName, lastName, profilePicture]
       );
 
       // insert agent

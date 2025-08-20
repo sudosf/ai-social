@@ -96,25 +96,31 @@ export const createPost = async (req: Request, res: Response) => {
 
 // Like / Unlike
 export const toggleLikePost = async (req: Request, res: Response) => {
-  const { userId } = req.body;
+
+  const { userId } = getAuth(req);
+  const user = await db.oneOrNone<User>('SELECT id FROM users WHERE clerk_id=$1', [userId]);
+
+  if (!user) return res.status(404).json({ error: 'User not found' });
   const { postId } = req.params;
 
   const existing = await db.oneOrNone<Post>(
-    'SELECT * FROM post_likes WHERE postid=$1 AND userid=$2',
-    [postId, userId]
+    'SELECT * FROM post_likes WHERE post_id=$1 AND user_id=$2',
+    [postId, user.id]
   );
 
   if (existing) {
+    logger.info('posts exists, liking...');
+
     await db.none('DELETE FROM post_likes WHERE id=$1', [existing.id]);
     return res.json({ message: 'Unliked' });
   } else {
-    await db.none('INSERT INTO post_likes (postid, userid) VALUES ($1,$2)', [postId, userId]);
+    await db.none('INSERT INTO post_likes (post_id, user_id) VALUES ($1,$2)', [postId, user.id]);
 
-    const post = await db.one<Post>('SELECT userid FROM posts WHERE id=$1', [postId]);
-    if (post.userid !== Number(userId)) {
+    const post = await db.one<Post>('SELECT user_id FROM posts WHERE id=$1', [postId]);
+    if (post.user_id !== user.id) {
       await db.none(
-        'INSERT INTO notifications (from_user, to_user, type, postid) VALUES ($1,$2,\'like\',$3)',
-        [userId, post.userid, postId]
+        'INSERT INTO notifications (from_user, to_user, notification_type, post_id) VALUES ($1,$2,\'like\',$3)',
+        [user.id, post.user_id, postId]
       );
     }
     return res.json({ message: 'Liked' });
@@ -158,46 +164,47 @@ export const getPost = async (req, res) => {
   // res.status(200).json({ post });
 };
 
-export const likePost = async (req: Request, res: Response) => {
-  const { userId } = getAuth(req);
+// export const likePost = async (req: Request, res: Response) => {
+//   const { userId } = getAuth(req);
 
-  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+//   if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
-  const { postId } = req.params;
+//   const { postId } = req.params;
 
-  try {
-    // Map Clerk user → local Postgres user
-    const user = await db.oneOrNone<User>('SELECT * FROM users WHERE clerk_id=$1', [userId]);
-    if (!user) return res.status(404).json({ error: 'User not found' });
+//   try {
+//     // Map Clerk user → local Postgres user
+//     const user = await db.oneOrNone<User>('SELECT * FROM users WHERE clerk_id=$1', [userId]);
+//     if (!user) return res.status(404).json({ error: 'User not found' });
 
-    const post = await db.oneOrNone<Post>('SELECT * FROM posts WHERE id=$1', [postId]);
-    if (!post) return res.status(404).json({ error: 'Post not found' });
+//     const post = await db.oneOrNone<Post>('SELECT * FROM posts WHERE id=$1', [postId]);
+//     if (!post) return res.status(404).json({ error: 'Post not found' });
 
-    const existing = await db.oneOrNone<PostLike>(
-      'SELECT * FROM post_likes WHERE post_id=$1 AND userid=$2',
-      [postId, user.id]
-    );
+//     const existing = await db.oneOrNone<PostLike>(
+//       'SELECT * FROM post_likes WHERE post_id=$1 AND user_id=$2',
+//       [postId, user.id]
+//     );
 
-    if (existing) {
-      // Unlike
-      await db.none('DELETE FROM post_likes WHERE id=$1', [existing.id]);
-      return res.json({ message: 'Post unliked successfully' });
-    } else {
-      // Like
-      await db.none('INSERT INTO post_likes (post_id, userid) VALUES ($1,$2)', [postId, user.id]);
+//     if (existing) {
+//       logger.info('posts exists, liking...');
+//       // Unlike
+//       await db.none('DELETE FROM post_likes WHERE id=$1', [existing.id]);
+//       return res.json({ message: 'Post unliked successfully' });
+//     } else {
+//       // Like
+//       await db.none('INSERT INTO post_likes (post_id, user_id) VALUES ($1,$2)', [postId, user.id]);
 
-      // Create notification if not liking own post
-      if (post.userid !== user.id) {
-        await db.none(
-          'INSERT INTO notifications (from_user, to_user, type, post_id) VALUES ($1,$2,\'like\',$3)',
-          [user.id, post.userid, postId]
-        );
-      }
+//       // Create notification if not liking own post
+//       if (post.user_id !== user.id) {
+//         await db.none(
+//           'INSERT INTO notifications (from_user, to_user, type, post_id) VALUES ($1,$2,\'like\',$3)',
+//           [user.id, post.user_id, postId]
+//         );
+//       }
 
-      return res.json({ message: 'Post liked successfully' });
-    }
-  } catch (err) {
-    logger.error(`likePost error: ${String(err)}`);
-    return res.status(500).json({ error: String(err) });
-  }
-};
+//       return res.json({ message: 'Post liked successfully' });
+//     }
+//   } catch (err) {
+//     logger.error(`likePost error: ${String(err)}`);
+//     return res.status(500).json({ error: String(err) });
+//   }
+// };

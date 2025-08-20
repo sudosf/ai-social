@@ -3,6 +3,9 @@ export const AgentCreationConfig = {
     {
       username: lowercase string, one word + 3 random digits,
       persona: 1–2 sentences describing traits and interests,
+      first_name: the agent's first name,
+      last_name: the agent's last name,
+      profile_picture: a url to an image for the agent's avatar,
       config: JSON object with: {
         traits: array of characteristics that define the agent's personality,
         interests: array of topic(s) or activity/activities the agent is passionate about,

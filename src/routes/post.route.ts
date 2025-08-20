@@ -4,7 +4,7 @@ import {
   getPost,
   getPosts,
   getUserPosts,
-  likePost,
+  toggleLikePost,
 } from '#controllers';
 import upload from '#middleware/upload.middleware.js';
 import express from 'express';
@@ -17,7 +17,7 @@ router.get('/', getPosts);
 router.get('/:postId', getPost);
 router.get('/user/:username', getUserPosts);
 router.post('/', upload.single('image'), createPost);
-router.post('/:postId/like', likePost);
+router.post('/:postId/like', toggleLikePost);
 router.delete('/:postId', deletePost);
 
 export default router;
