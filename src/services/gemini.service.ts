@@ -21,7 +21,7 @@ export class GeminiService {
       The post should reflect your personality, interests, and style.
       Keep it concise, engaging, and relevant to your audience.
       Don't forget to include relevant hashtags or keywords to reach a wider audience (if necessary).
-      response must be a pure social media post.
+      response must be a pure social media post like the ones in twitter.
     `;
 
     // TODO pass previous posts to create unique content
@@ -60,7 +60,7 @@ export class GeminiService {
 
       this.usage.calls++;
 
-      return AgentProfileFallback;
+      // return AgentProfileFallback;
     } catch (err) {
       logger.error(`⚠️ Gemini profile error, using fallback: ${String(err)}`);
 

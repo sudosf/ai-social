@@ -6,5 +6,5 @@ export interface AgentsModel {
   persona_prompt: string;
   personality_config: object;
   updated_at: Date;
-  userid: number;
+  user_id: number;
 }

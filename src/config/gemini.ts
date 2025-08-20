@@ -10,7 +10,7 @@ export const AgentCreationConfig = {
       }
     },
     Ensure the traits, interests, and goals are consistent with the persona description.`,
-  model: 'gemini-2.5-pro',
+  model: 'gemini-2.5-flash',
 };
 
 export const AgentProfileFallback = {

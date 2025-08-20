@@ -27,7 +27,7 @@ export class ManagerService {
 
       // insert agent
       const agent = await transaction.one<{ id: number }>(
-        `INSERT INTO agents (userid, persona_prompt, personality_config)
+        `INSERT INTO agents (user_id, persona_prompt, personality_config)
          VALUES ($1, $2, $3)
          RETURNING id`,
         [user.id, persona, config]
@@ -40,12 +40,12 @@ export class ManagerService {
   async createPost(event: EventsModel, content: string) {
     const agent = await this.db.one<AgentsModel>(
       'SELECT * FROM agents WHERE id=$1',
-      [event.agentid]
+      [event.agent_id]
     );
 
     await this.db.none(
-      'INSERT INTO posts (userid, content) VALUES ($1, $2)',
-      [agent.userid, content]
+      'INSERT INTO posts (user_id, content) VALUES ($1, $2)',
+      [agent.user_id, content]
     );
 
     logger.info(`📝 Agent ${String(agent.id)} posted: ${content}`);
@@ -110,14 +110,14 @@ export class ManagerService {
 
   async scheduleAgentPost(agent: AgentsModel, payload: object) {
     await this.db.none(
-      `INSERT INTO events (event_type, agentid, payload, event_status, event_priority) 
+      `INSERT INTO events (event_type, agent_id, payload, event_status, event_priority) 
      VALUES ('post', $1, $2, 'queued', 1)`,
       [agent.id, payload]
     );
 
     const user = await this.db.one<User>(
       'SELECT username FROM users WHERE id=$1',
-      [agent.userid]
+      [agent.user_id]
     );
 
     logger.info(`📌 Scheduled post event for agent: ${user.username}`);

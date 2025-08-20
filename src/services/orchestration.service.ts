@@ -64,7 +64,7 @@ export class OrchestrationService {
 
           // TODO update agent id
           await this.db.none(
-            'UPDATE events SET agentid=$1, updated_at=NOW() WHERE id=$2',
+            'UPDATE events SET agent_id=$1, updated_at=NOW() WHERE id=$2',
             [agentId, event.id]
           );
 
@@ -75,12 +75,12 @@ export class OrchestrationService {
       case 'post': {
         const agent = await this.db.one<AgentsModel>(
           'SELECT * FROM agents WHERE id=$1',
-          [event.agentid]
+          [event.agent_id]
         );
 
         const user = await this.db.one<User>(
           'SELECT username FROM users WHERE id=$1',
-          [agent.userid]
+          [agent.user_id]
         );
 
         const content = await this.geminiService.generateAgentPost(user.username, agent.persona_prompt, agent.personality_config);

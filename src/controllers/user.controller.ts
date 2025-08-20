@@ -81,7 +81,7 @@ export const updateProfile = async (req: Request, res: Response) => {
 
   try {
     const updated = await db.one<{ id: number }>(
-      `UPDATE users.yarn
+      `UPDATE users
        SET first_name=$2, last_name=$3, bio=$4, user_location=$5
        WHERE clerk_id=$1
        RETURNING id`,
